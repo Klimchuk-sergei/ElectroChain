@@ -95,7 +95,7 @@ class Supplier(models.Model):
         blank=True
     )
 
-    suppliers = models.ForeignKey(
+    supplier = models.ForeignKey(
         'self',
         verbose_name='Поставщик',
         on_delete=models.SET_NULL,
@@ -128,12 +128,12 @@ class Supplier(models.Model):
     def save(self, *args, **kwargs):
         """Автоматическое вычисление уровеня звена в сети поставок"""
         # Если поставщика нет = завод
-        if self.suppliers is None:
+        if self.supplier is None:
             self.level = 0
             self.type = 'factory'
         else:
             # Уровень звена = уровень поставщика + 1
-            self.level = self.suppliers.level + 1
+            self.level = self.supplier.level + 1
 
             # Ограничим максимальный уровень в 2
             if self.level > 2:
