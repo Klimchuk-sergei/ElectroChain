@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.utils.html import format_html
 from .models import Contact, Product, Supplier
 
+
 # Фильтр по городу
 class CityFilter(admin.SimpleListFilter):
     title = 'Город'
@@ -31,7 +32,8 @@ class ContactAdmin(admin.ModelAdmin):
         'house_number')
     list_display_links = ('id', 'email')
     search_fields = ('email', 'country', 'city')
-    list_filter = ('country' , 'city')
+    list_filter = ('country', 'city')
+
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
@@ -40,6 +42,7 @@ class ProductAdmin(admin.ModelAdmin):
     list_display_links = ('id', 'name')
     search_fields = ('name', 'model')
     list_filter = ('release_date',)
+
 
 @admin.register(Supplier)
 class SupplierAdmin(admin.ModelAdmin):
@@ -55,20 +58,23 @@ class SupplierAdmin(admin.ModelAdmin):
         'created_at'
     )
 
-    list_filter = ('type', 'level', CityFilter) # Фильтр по городу
+    list_filter = ('type', 'level', CityFilter)  # Фильтр по городу
     search_fields = ('name',)
-    actions = ['clear_debt'] # Admin action для очистки задолжености
+    actions = ['clear_debt']  # Admin action для очистки задолжености
 
     def contact_city(self, obj):
         return obj.contact.city if obj.contact else "_"
+
     contact_city.short_description = 'Город'
 
     def contact_country(self, obj):
         return obj.contact.country if obj.contact else "_"
+
     contact_country.short_description = 'Страна'
 
     def get_level_display(self, obj):
         return f"Уровень {obj.level}"
+
     get_level_display.short_description = 'Уровень'
 
     def supplier_link(self, obj):
@@ -76,9 +82,11 @@ class SupplierAdmin(admin.ModelAdmin):
             url = f"/admin/suppliers/supplier/{obj.supplier.id}/change/"
             return format_html('<a href="{}">{}</a>', url, obj.supplier.name)
         return "Нет поставщика"
+
     supplier_link.short_description = 'поставщик'
 
     def clear_debt(self, request, queryset):
         updated = queryset.update(debt=0.00)
         self.message_user(request, f'Задолженность поставщику {updated} обнулена')
+
     clear_debt.short_description = "Очистить задолженость"
