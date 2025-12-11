@@ -1,12 +1,11 @@
-from rest_framework import viewsets, permissions, filters
-from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework import viewsets, permissions
 from .models import Supplier, Product, Contact
 from .serializers import SupplierSerializer, ContactSerializer, ProductSerializer
-from .filters import SupplierFilter
 
 
 class IsActiveEmployee(permissions.BasePermission):
     """Проверка на активного пользователя"""
+
     def has_permission(self, request, view):
         if not request.user.is_authenticated:
             return False
@@ -29,7 +28,17 @@ class ProductViewSet(viewsets.ModelViewSet):
 
 
 class SupplierViewSet(viewsets.ModelViewSet):
-    """CRUD поставщиков"""
-    queryset = Supplier.objects.all()
     serializer_class = SupplierSerializer
     permission_classes = [IsActiveEmployee]
+
+    queryset = Supplier.objects.all()
+
+    def get_queryset(self):
+        queryset = Supplier.objects.all()
+
+        country = self.request.query_params.get('country')
+
+        if country:
+            queryset = queryset.filter(contact__country__icontains=country)
+
+        return queryset
