@@ -45,7 +45,7 @@ class ProductAdmin(admin.ModelAdmin):
 class SupplierAdmin(admin.ModelAdmin):
     """админ панель для звеньев цепи поставок"""
     list_display = (
-        'name,'
+        'name',
         'get_type_display',
         'get_level_display',
         'contact_city',
@@ -80,5 +80,5 @@ class SupplierAdmin(admin.ModelAdmin):
 
     def clear_debt(self, request, queryset):
         updated = queryset.update(debt=0.00)
-        self.message_user(request, f'Задолженность поставщика {updated} удалена')
+        self.message_user(request, f'Задолженность поставщику {updated} обнулена')
     clear_debt.short_description = "Очистить задолженость"
